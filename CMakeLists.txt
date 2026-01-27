@@ -67,6 +67,8 @@ add_subdirectory(inference-examples/6_tensorrt)
 
 add_subdirectory(inference-examples/7_mnn)
 
+add_subdirectory(inference-examples/8_onnxruntime_dirertml)
+
 
 
 foreach(bindir ${BinDirs})

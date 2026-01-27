@@ -52,12 +52,19 @@ int main(int argc, const char *const argv[]){
     auto out = new float[1*3*512*512]{0};
 
     double min_time = std::numeric_limits<double>::max();
+    double max_time = 0.0;
+    double avg_time = std::numeric_limits<double>::max();
+    double sum_time = 0.0;
     for (size_t i = 0; i < 200; i++)
     {
         double cost_time = process.process({feature_3d_input.data(),kp_driving_input.data(),kp_source_input.data()},out);
         min_time = std::min(min_time,cost_time);
+        max_time = std::max(max_time,cost_time);
+        sum_time += cost_time;
+        avg_time = sum_time/(i+1);
     }
-    std::cout << std::format("5_openvino Infer ================= {}ms ===============",min_time);
+    std::cout << std::format("Infer2 Infer ================= min[{}]ms  max[{}]ms  avg[{}]ms ===============",min_time,max_time,avg_time);
+
     std::ofstream out_file(output_file);
     if(out_file.is_open()){
         for (size_t i = 0; i < 1*3*512*512; i++)
