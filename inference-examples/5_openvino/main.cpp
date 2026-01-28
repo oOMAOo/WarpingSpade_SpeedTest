@@ -63,7 +63,7 @@ int main(int argc, const char *const argv[]){
         sum_time += cost_time;
         avg_time = sum_time/(i+1);
     }
-    std::cout << std::format("Infer2 Infer ================= min[{}]ms  max[{}]ms  avg[{}]ms ===============",min_time,max_time,avg_time);
+    std::cout << std::format("Infer5 Infer ================= min[{}]ms  max[{}]ms  avg[{}]ms ===============",min_time,max_time,avg_time);
 
     std::ofstream out_file(output_file);
     if(out_file.is_open()){

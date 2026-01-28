@@ -18,11 +18,9 @@ MyProcess::MyProcess(const std::string& model):m_model_name(model)
 double MyProcess::process(const std::vector<float*> &input_datas,float* output_data){
     auto env = std::make_unique<Ort::Env>(OrtLoggingLevel::ORT_LOGGING_LEVEL_WARNING,"onnxruntime_infer");
     auto session_options = std::make_unique<Ort::SessionOptions>();
-
     session_options->SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_DISABLE_ALL);
-
     session_options->SetIntraOpNumThreads(1);
-    OrtTensorRTProviderOptionsV2* trt_options = nullptr;
+    OrtTensorRTProviderOptionsV2 *trt_options = nullptr;
     Ort::ThrowOnError(Ort::GetApi().CreateTensorRTProviderOptions(&trt_options));
     
     std::vector<const char*> keys = {
@@ -112,6 +110,9 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
         output_tensors.data(),
         output_tensors.size());
     auto end = std::chrono::steady_clock::now();
+    // 清理 options
+    Ort::GetApi().ReleaseTensorRTProviderOptions(trt_options);
+    trt_options = nullptr;
     for (size_t i = 990; i < 1000; i++)
     {
         std::cout << *(output_data+i) << (i==999 ? "" : " | ");

@@ -10,6 +10,14 @@ MyProcess::MyProcess(const std::string& model_S1,const std::string& model_S2,con
                             m_model_name_S1(model_S1),m_model_name_S2(model_S2),m_model_name_S3(model_S3)
 {
     m_core = std::make_unique<ov::Core>(ov::Core());
+    for (size_t i = 0; i < 5; i++)
+    {
+        min_cost_times[i] = std::numeric_limits<double>::max();
+        max_cost_times[i] = 0;
+        sum_cost_times[i] = 0;
+    }
+    epoch = 0;
+    
     // 获取可用设备
     std::vector<std::string> devices = m_core->get_available_devices();
 
@@ -25,13 +33,20 @@ MyProcess::MyProcess(const std::string& model_S1,const std::string& model_S2,con
         m_device = "GPU";
     }
     //设置openvino缓存路径 存储插件缓存数据
-    m_core->set_property(m_device, ov::cache_dir("OpenVinoCache_" + m_device));
+    m_core->set_property(
+        m_device,
+        ov::cache_dir("OpenVinoCache_" + m_device)
+        // ov::hint::performance_mode(ov::hint::PerformanceMode::THROUGHPUT)
+        // ov::inference_num_threads(8)
+    );
+
     std::cout << ov::get_openvino_version() << std::endl;
     std::cout << std::format("OpenVino[{}] Inference Created Successfully\n", m_device);
 }
 
 double MyProcess::process(const std::vector<float*> &input_datas,float* output_data){
 //================================= Step1 =========================================
+    ++epoch;
     auto model_S1 = m_core->read_model(m_model_name_S1);
 
     assert(model_S1->inputs().size() == 3);
@@ -63,8 +78,10 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     auto start = std::chrono::steady_clock::now();
     infer_request_S1->infer();
     auto end = std::chrono::steady_clock::now();
-    double cost_time = std::round(std::chrono::duration<double,std::milli>(end-start).count());
-
+    double cost_time_0 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    min_cost_times[0] = std::min(min_cost_times[0],cost_time_0);
+    max_cost_times[0] = std::max(max_cost_times[0],cost_time_0);
+    sum_cost_times[0] += cost_time_0 ;
 //================================= Step2 =========================================
     auto model_S2 = m_core->read_model(m_model_name_S2);
 
@@ -96,7 +113,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     InferMath::Tensor3D GridSample_output_S2 = InferMath::mathGridsample3D(GridSample_input_S2,GridSample_grid_S2,false);
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_1 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_1;
+    min_cost_times[1] = std::min(min_cost_times[1],cost_time_1);
+    max_cost_times[1] = std::max(max_cost_times[1],cost_time_1);
+    sum_cost_times[1] += cost_time_1 ;
     ov::Tensor GridSample_S2_tensor(ov::element::f32, ov::Shape(GridSample_S2_dims), GridSample_output_S2.ptr());
     ov::Tensor Sub_3_tensor(ov::element::f32, ov::Shape(Sub_3_dims), infer_request_S1->get_output_tensor(2).data<float>());
     ov::Tensor Concat_1_tensor(ov::element::f32, ov::Shape(Concat_1_dims), infer_request_S1->get_output_tensor(3).data<float>());
@@ -107,8 +128,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     infer_request_S2->infer();
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
-
+    double cost_time_2 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_2;
+    min_cost_times[2] = std::min(min_cost_times[2],cost_time_2);
+    max_cost_times[2] = std::max(max_cost_times[2],cost_time_2);
+    sum_cost_times[2] += cost_time_2 ;
 //================================= Step3 =========================================
     auto model_S3 = m_core->read_model(m_model_name_S3);
 
@@ -138,7 +162,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     InferMath::Tensor3D GridSample_output_S3 = InferMath::mathGridsample3D(GridSample_input_S3,GridSample_grid_S3,false);
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_3 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_3;
+    min_cost_times[3] = std::min(min_cost_times[3],cost_time_3);
+    max_cost_times[3] = std::max(max_cost_times[3],cost_time_3);
+    sum_cost_times[3] += cost_time_3;
     ov::Tensor Relu_tensor(ov::element::f32, ov::Shape(Relu_dims), infer_request_S2->get_output_tensor(0).data<float>());
     ov::Tensor GridSample_S3_tensor(ov::element::f32, ov::Shape(GridSample_S3_dims), GridSample_output_S3.ptr());
     
@@ -149,13 +177,27 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     infer_request_S3->infer();
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
-    std::cout << "Task: 5_openvino Run Over ......" << std::endl;
+    double cost_time_4 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_4;
+    min_cost_times[4] = std::min(min_cost_times[4],cost_time_4);
+    max_cost_times[4] = std::max(max_cost_times[4],cost_time_4);
+    sum_cost_times[4] += cost_time_4;
+    std::cout << "Task: 5_openvino Run Over ...... " << std::endl;
+
+    for (size_t i = 0; i < 5; i++)
+    {
+        std::cout << "===================== State:" << i << " =======================" << std::endl;
+        std::cout << "Min:" << min_cost_times[i] << std::endl;
+        std::cout << "Max:" << max_cost_times[i] << std::endl;
+        std::cout << "Avg:" << sum_cost_times[i] / epoch << std::endl;
+    }
+    
+    
     errno_t code = memcpy_s(output_data,1*512*512*3*sizeof(float),infer_request_S3->get_output_tensor(0).data<float>(),1*512*512*3*sizeof(float));
     for (size_t i = 990; i < 1000; i++)
     {
         std::cout << *(output_data+i) << (i==999 ? "" : " | ");
     }
     std::cout << std::endl;
-    return cost_time;
+    return cost_time_0;
 }
