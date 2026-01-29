@@ -201,3 +201,8 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     std::cout << std::endl;
     return cost_time_0;
 }
+MyProcess::~MyProcess(){
+    delete min_cost_times;
+    delete max_cost_times;
+    delete sum_cost_times;
+}
