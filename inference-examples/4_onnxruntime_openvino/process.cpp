@@ -10,6 +10,13 @@
 MyProcess::MyProcess(const std::string& model_S1,const std::string& model_S2,const std::string& model_S3):
                             m_model_name_S1(model_S1),m_model_name_S2(model_S2),m_model_name_S3(model_S3)
 {
+    for (size_t i = 0; i < 5; i++)
+    {
+        min_cost_times[i] = std::numeric_limits<double>::max();
+        max_cost_times[i] = 0;
+        sum_cost_times[i] = 0;
+    }
+    epoch = 0;
     for (auto x :Ort::GetAvailableProviders())
     {
         std::cout << x << std::endl;
@@ -19,6 +26,7 @@ MyProcess::MyProcess(const std::string& model_S1,const std::string& model_S2,con
 }
 // 3833ms
 double MyProcess::process(const std::vector<float*> &input_datas,float* output_data){
+    ++epoch;
     auto env = std::make_unique<Ort::Env>(OrtLoggingLevel::ORT_LOGGING_LEVEL_WARNING,"onnxruntime_infer");
     auto session_options = std::make_unique<Ort::SessionOptions>();
 
@@ -31,9 +39,7 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     options["cache_dir"] = "D:\\workplace\\CPUorGPU_Infer\\build\\model\\openvino_model";
     std::string config = R"({
     "CPU": {
-            "INFERENCE_PRECISION_HINT": "f32",
-            "NUM_STREAMS": "3",
-            "INFERENCE_NUM_THREADS": "8"
+            "INFERENCE_PRECISION_HINT": "f32"
     }
     })";
     options["load_config"] = config;
@@ -122,7 +128,10 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
         output_tensors_S1.data(),
         output_tensors_S1.size());
     auto end = std::chrono::steady_clock::now();
-    double cost_time = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_0 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    min_cost_times[0] = std::min(min_cost_times[0],cost_time_0);
+    max_cost_times[0] = std::max(max_cost_times[0],cost_time_0);
+    sum_cost_times[0] += cost_time_0 ;
     
     //================================= Step2 =========================================
     std::wstring w_model_path_S2 = std::filesystem::path(std::u8string(m_model_name_S2.begin(),m_model_name_S2.end())).wstring();
@@ -151,7 +160,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     InferMath::Tensor3D GridSample_output_S2 = InferMath::mathGridsample3D(GridSample_input_S2,GridSample_grid_S2,false);
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_1 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_1;
+    min_cost_times[1] = std::min(min_cost_times[1],cost_time_1);
+    max_cost_times[1] = std::max(max_cost_times[1],cost_time_1);
+    sum_cost_times[1] += cost_time_1 ;
     assert(GridSample_output_S2.size() == GridSample_S2_size);
     
     std::vector<Ort::Value> input_tensors_S2;
@@ -200,7 +213,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
         output_tensors_S2.data(),
         output_tensors_S2.size());
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_2 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_2;
+    min_cost_times[2] = std::min(min_cost_times[2],cost_time_2);
+    max_cost_times[2] = std::max(max_cost_times[2],cost_time_2);
+    sum_cost_times[2] += cost_time_2 ;
     
     //使用完毕->释放第一阶段输出内存
     for (size_t i = 0; i < output_config_S1.size(); i++)
@@ -238,7 +255,11 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
     start = std::chrono::steady_clock::now();
     InferMath::Tensor3D GridSample_output_S3 = InferMath::mathGridsample3D(GridSample_input_S3,GridSample_grid_S3,false);
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_3 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_3;
+    min_cost_times[3] = std::min(min_cost_times[3],cost_time_3);
+    max_cost_times[3] = std::max(max_cost_times[3],cost_time_3);
+    sum_cost_times[3] += cost_time_3;
     assert(GridSample_output_S3.size() == GridSample_S3_size);
     
     std::vector<Ort::Value> input_tensors_S3;
@@ -272,7 +293,20 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
         output_tensors_S3.data(),
         output_tensors_S3.size());
     end = std::chrono::steady_clock::now();
-    cost_time += std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    double cost_time_4 = std::round(std::chrono::duration<double,std::milli>(end-start).count());
+    cost_time_0 += cost_time_4;
+    min_cost_times[4] = std::min(min_cost_times[4],cost_time_4);
+    max_cost_times[4] = std::max(max_cost_times[4],cost_time_4);
+    sum_cost_times[4] += cost_time_4;
+    std::cout << "Task: 4_onnxruntime_openvino Run Over ......" << std::endl;
+    for (size_t i = 0; i < 5; i++)
+    {
+        std::cout << "===================== State:" << i << " =======================" << std::endl;
+        std::cout << "Min:" << min_cost_times[i] << std::endl;
+        std::cout << "Max:" << max_cost_times[i] << std::endl;
+        std::cout << "Avg:" << sum_cost_times[i] / epoch << std::endl;
+    }
+
     for (size_t i = 990; i < 1000; i++)
     {
         std::cout << *(output_data+i) << (i==999 ? "" : " | ");
@@ -291,7 +325,12 @@ double MyProcess::process(const std::vector<float*> &input_datas,float* output_d
         output_data_S2 = nullptr;
     }
 
-    std::cout << "Task: 4_onnxruntime_openvino Run Over ......" << std::endl;
     
-    return cost_time;
+    return cost_time_0;
+}
+
+MyProcess::~MyProcess(){
+    delete min_cost_times;
+    delete max_cost_times;
+    delete sum_cost_times;
 }

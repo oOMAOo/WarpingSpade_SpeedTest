@@ -8,7 +8,7 @@ set(LibDirs "")
 set(BinDirs "")
 
 # ============================= OnnxRuntime =============================
-set(OnnxRuntime_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../dep/onnxruntime_dirertml)
+set(OnnxRuntime_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../dep/myonnxruntime_gpu)
 set(OnnxRuntime_INCLUDE_DIR ${OnnxRuntime_ROOT}/include)
 set(OnnxRuntime_LIB_DIR ${OnnxRuntime_ROOT}/lib)
 set(OnnxRuntime_BIN_DIR ${OnnxRuntime_ROOT}/bin)

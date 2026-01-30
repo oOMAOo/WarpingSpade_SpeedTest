@@ -6,7 +6,7 @@
 #include <iostream>
 #include <filesystem>
 #include "onnxruntime_cxx_api.h"
-#include "dml_provider_factory.h"
+#include "core/providers/dml/dml_provider_factory.h"
 #include "DirectML.h"
 // DX12 Headers
 #include "d3dx12.h"
