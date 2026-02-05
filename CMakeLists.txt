@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 
 # 编译器设置 // 后续可以测试补充更多架构
-set(CMAKE_CUDA_ARCHITECTURES "89")
+set(CMAKE_CUDA_ARCHITECTURES "89;75")
 
 # 检测CUDA设备
 include(CheckLanguage)

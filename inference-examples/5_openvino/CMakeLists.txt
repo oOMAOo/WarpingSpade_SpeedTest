@@ -8,6 +8,21 @@ set(IncludeDirs "")
 set(LibDirs "")
 set(BinDirs "")
 
+# ============================= OpenCV =============================
+set(OpenCV_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../dep/opencv)
+set(OpenCV_INCLUDE_DIR ${OpenCV_ROOT}/include  CACHE STRING "opencv include dir")
+set(OpenCV_LIB_DIR ${OpenCV_ROOT}/lib  CACHE STRING "opencv include dir")
+set(OpenCV_BIN_DIR ${OpenCV_ROOT}/bin)
+list(APPEND IncludeDirs ${OpenCV_INCLUDE_DIR})
+# Only Windows 64
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64" AND WIN32)
+    list(APPEND LibDirs ${OpenCV_LIB_DIR})
+    list(APPEND BinDirs ${OpenCV_BIN_DIR})
+endif()
+
+# ========================== Eigen ========================== 
+set(Eigen_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../dep CACHE STRING "Eigen include dir")
+list(APPEND IncludeDirs ${Eigen_ROOT})
 
 # ============================= OpenVINO =============================
 set(OpenVINO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../dep/openvino)
@@ -29,7 +44,8 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64" AND WIN32)
 else()
     message(Error: support AMD64 only, current processor: ${CMAKE_SYSTEM_PROCESSOR})
 endif()
-
+# 添加插件
+add_subdirectory(openvino_plugins)
 # ========================== Eigen ========================== 
 list(APPEND IncludeDirs ${CMAKE_CURRENT_SOURCE_DIR}/../../dep)
 
@@ -53,6 +69,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_link_directories(${PROJECT_NAME} PRIVATE
     ${LibDirs}
 )
+target_link_libraries(${PROJECT_NAME} PRIVATE openvino_plugins)
 foreach(libdir ${LibDirs})
     message(Add lib Dir:${libdir})
     file(GLOB libs "${libdir}/*.lib")

@@ -32,9 +32,9 @@ int main(int argc, const char *const argv[]){
     std::string output_file(argv[2]);
      
 
-    std::string model_name_S1 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\split_spade1.onnx";
-    std::string model_name_S2 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\split_spade2.onnx";
-    std::string model_name_S3 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\split_spade3.onnx";
+    std::string model_name_S1 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\warping_spade1.onnx";
+    std::string model_name_S2 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\warping_spade1.onnx";
+    std::string model_name_S3 = "D:\\workplace\\WarpingSpade_SpeedTest\\models\\warping_spade1.onnx";
     
     MyProcess process(model_name_S1,model_name_S2,model_name_S3);
     auto feature_3d_input = readDataFromFile((input_path+"/feature_3d.txt").c_str());
@@ -57,7 +57,7 @@ int main(int argc, const char *const argv[]){
     double sum_time = 0.0;
     for (size_t i = 0; i < 200; i++)
     {
-        double cost_time = process.process({feature_3d_input.data(),kp_driving_input.data(),kp_source_input.data()},out);
+        double cost_time = process.process_2({feature_3d_input.data(),kp_driving_input.data(),kp_source_input.data()},out);
         min_time = std::min(min_time,cost_time);
         max_time = std::max(max_time,cost_time);
         sum_time += cost_time;
