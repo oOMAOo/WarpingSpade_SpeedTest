@@ -1,5 +1,14 @@
 # 设备信息
-CPU: 
+CPU: Intel(R) Core(TM) i7-14700KF
+GPU: NVIDIA GeForce RTX 4070 Ti SUPER
+
+# 环境版本信息
+CUDA: v12.8
+OpenCV: v4.12.0
+Tensorrt: v10.14
+OnnxRuntime: v1.23.0
+OpenVino: v2025.3
+
 # 推理结果汇总
 
 ## 总体性能对比
@@ -19,6 +28,7 @@ CPU:
 |  | 1068ms | 1320ms | 1171.19ms | `16` | - |
 |  | 1194ms | 1319ms | 1221.8ms | - | `LATENCY` |
 |  | 3598ms | 3750ms | 3634.57ms | - | `THROUGHPUT` |
+| 5_openvino(plugin) | 1148ms | 1379ms | 1189.48ms | - | - |
 | 6_tensorrt | 23ms | 85ms | 24.615ms | - | - |
 | 7_mnn | 1513ms | 2366ms | 1670.81ms | - | - |
 |  | 2275ms | 2609ms | 2336.12ms | `2` | - |
@@ -56,3 +66,4 @@ CPU:
 | GridSample3D | `<1,32,16,64,64>` `<1,16,64,64,3>` | `<1,32,16,64,64>` | 36ms | 41ms | 36.655ms |
 | split_spade3 | `<1,32,16,64,64>` `<1,142,16,64,64>` | `<1,3,512,512>` | 733ms | 941ms | 762.67ms |
 | **total** | - | - | 1168ms | 1494ms | 1218.245ms |
+
